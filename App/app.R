@@ -3,7 +3,7 @@
 # ModSCS² - CENAMAD / UdeC
 # Modelo predictivo de secuestro de carbono y sustentabilidad productiva de suelos forestales
 # Pinus radiata - Chile
-# Version interna 1.9
+# Version interna 2.0 - multilingue
 #
 # Actualizaciones:
 # - Logos institucionales
@@ -593,7 +593,7 @@ calcular_carbono <- function(a, b, volumen) {
 
 formato_numero <- function(
     x,
-    decimales = 2) {
+    decimales = 2, idioma = "es") {
   
   if (
     length(x) == 0 ||
@@ -606,16 +606,16 @@ formato_numero <- function(
     x,
     format = "f",
     digits = decimales,
-    big.mark = ".",
-    decimal.mark = ","
+    big.mark = if (idioma == "en") "," else ".",
+    decimal.mark = if (idioma == "en") "." else ","
   )
 }
 
 
-formato_ecuacion <- function(a, b) {
+formato_ecuacion <- function(a, b, idioma = "es") {
   
   if (is.na(a) || is.na(b)) {
-    return("Modelo no disponible")
+    return(traducir("Modelo no disponible", idioma))
   }
   
   paste0(
@@ -623,7 +623,7 @@ formato_ecuacion <- function(a, b) {
     format(
       a,
       trim = TRUE,
-      decimal.mark = ","
+      decimal.mark = if (idioma == "en") "." else ","
     ),
     
     ifelse(
@@ -635,7 +635,7 @@ formato_ecuacion <- function(a, b) {
     format(
       abs(b),
       trim = TRUE,
-      decimal.mark = ","
+      decimal.mark = if (idioma == "en") "." else ","
     ),
     
     " × V"
@@ -654,7 +654,7 @@ tarjeta_carbono <- function(
     icono,
     r2 = NA,
     total = FALSE,
-    porcentaje = NA_real_) {
+    porcentaje = NA_real_, idioma = "es") {
   
   disponible <- !is.na(valor)
   
@@ -721,9 +721,9 @@ tarjeta_carbono <- function(
         ";"
       ),
       
-      formato_numero(valor),
+      formato_numero(valor, idioma = idioma),
       if (is.finite(porcentaje)) span(class = "carbon-percent",
-                                      paste0(" (", formato_numero(porcentaje, 1), " %)"))
+                                      paste0(" (", formato_numero(porcentaje, 1, idioma), " %)"))
     ),
     
     div(
@@ -733,7 +733,7 @@ tarjeta_carbono <- function(
       if (disponible) {
         "Mg C/ha"
       } else {
-        "Modelo no disponible"
+        traducir("Modelo no disponible", idioma)
       }
     ),
     
@@ -747,13 +747,13 @@ tarjeta_carbono <- function(
           "R² = ",
           formato_numero(
             r2,
-            3
+            3, idioma
           )
         )
         
       } else {
         
-        "Sin ecuación predictiva publicada"
+        traducir("Sin ecuación predictiva publicada", idioma)
       }
     )
   )
@@ -1388,13 +1388,165 @@ body {
 # 10. ENCABEZADO INSTITUCIONAL
 # ============================================================
 
+# Diccionario y etiquetas multilingües (ES / EN-US / PT-BR)
+diccionario_modscs <- list(
+  "ANID Doctorado" = c(en = "ANID Doctoral Fellowship", pt = "ANID Doutorado"),
+  "Simulador" = c(en = "Simulator", pt = "Simulador"),
+  "El proyecto" = c(en = "The project", pt = "O projeto"),
+  "Metodología" = c(en = "Methodology", pt = "Metodologia"),
+  "Referencias científicas" = c(en = "Scientific references", pt = "Referências científicas"),
+  "Equipo de trabajo" = c(en = "Research team", pt = "Equipe de trabalho"),
+  "Entidades y agradecimientos" = c(en = "Institutions and acknowledgments", pt = "Instituições e agradecimentos"),
+  "Estimación de existencias de carbono en " = c(en = "Estimation of carbon stocks in ", pt = "Estimativa dos estoques de carbono em "),
+  " en edad de cosecha." = c(en = " at harvest age.", pt = " em idade de colheita."),
+  " Zona centro-sur de Chile" = c(en = " South-central Chile", pt = " Centro-sul do Chile"),
+  " Parámetros de simulación" = c(en = " Simulation parameters", pt = " Parâmetros de simulação"),
+  "Plantaciones en edad de cosecha" = c(en = "Plantations at harvest age", pt = "Plantios em idade de colheita"),
+  "Tipo de suelo" = c(en = "Soil type", pt = "Tipo de solo"),
+  "Seleccione el suelo en la lista o en el mapa." = c(en = "Select the soil type from the list or map.", pt = "Selecione o tipo de solo na lista ou no mapa."),
+  "Volumen forestal (m³/ha)" = c(en = "Stand volume (m³/ha)", pt = "Volume do povoamento (m³/ha)"),
+  "Ajustar volumen" = c(en = "Adjust volume", pt = "Ajustar volume"),
+  "Restablecer parámetros" = c(en = "Reset parameters", pt = "Restaurar parâmetros"),
+  " Resultados de la simulación" = c(en = " Simulation results", pt = " Resultados da simulação"),
+  "Porcentajes respecto al carbono total estimado." = c(en = "Percentages relative to estimated total carbon.", pt = "Percentuais em relação ao carbono total estimado."),
+  "Carbono por compartimento" = c(en = "Carbon by pool", pt = "Carbono por compartimento"),
+  " Visor cartográfico de suelos" = c(en = " Soil map viewer", pt = " Visor cartográfico de solos"),
+  "Haga clic sobre un polígono para seleccionar el grupo de suelo." = c(en = "Click a polygon to select the soil group.", pt = "Clique em um polígono para selecionar o grupo de solo."),
+  "Cartografía preliminar de referencia. No determina el volumen forestal ni confirma la presencia de plantaciones." = c(en = "Preliminary reference map. It does not determine stand volume or confirm the presence of plantations.", pt = "Cartografia preliminar de referência. Não determina o volume do povoamento nem confirma a presença de plantios."),
+  " Volumen y carbono total" = c(en = " Stand volume and total carbon", pt = " Volume do povoamento e carbono total"),
+  " Modelos predictivos utilizados" = c(en = " Predictive models used", pt = " Modelos preditivos utilizados"),
+  "Las regresiones son independientes; la suma de los compartimentos puede diferir del carbono total estimado." = c(en = "The regressions are independent; the sum of the pools may differ from estimated total carbon.", pt = "As regressões são independentes; a soma dos compartimentos pode diferir do carbono total estimado."),
+  "Contexto del proyecto" = c(en = "Project background", pt = "Contexto do projeto"),
+  "La información generada en proyectos previos de CENAMAD constituye la base científica para avanzar desde el desarrollo y calibración de modelos hacia su validación y operacionalización. El proyecto aborda la necesidad de modelos robustos de secuestro de carbono, su validación y su transferencia a los usuarios." = c(en = "Information generated in previous CENAMAD projects provides the scientific basis for moving from model development and calibration to validation and operational implementation. The project addresses the need for robust carbon sequestration models, their validation, and their transfer to users.", pt = "As informações geradas em projetos anteriores do CENAMAD constituem a base científica para avançar do desenvolvimento e calibração de modelos para sua validação e operacionalização. O projeto aborda a necessidade de modelos robustos de sequestro de carbono, sua validação e transferência aos usuários."),
+  "Objetivo general" = c(en = "General objective", pt = "Objetivo geral"),
+  "Consolidar el modelo predictivo del secuestro de carbono de plantaciones de " = c(en = "Consolidate the predictive carbon sequestration model for ", pt = "Consolidar o modelo preditivo de sequestro de carbono de plantios de "),
+  " en edad de cosecha y su aporte a la sustentabilidad productiva de suelos forestales (ModSCS²)." = c(en = " plantations at harvest age and their contribution to the productive sustainability of forest soils (ModSCS²).", pt = " em idade de colheita e sua contribuição para a sustentabilidade produtiva dos solos florestais (ModSCS²)."),
+  "Objetivos específicos" = c(en = "Specific objectives", pt = "Objetivos específicos"),
+  "Modelar el secuestro de carbono en plantaciones en edad de cosecha a lo largo de un gradiente de condiciones de suelo-sitio." = c(en = "Model carbon sequestration in plantations at harvest age across a gradient of soil and site conditions.", pt = "Modelar o sequestro de carbono em plantios em idade de colheita ao longo de um gradiente de condições de solo e sítio."),
+  "Modelar el aporte de las plantaciones a la recuperación de materia orgánica y carbono en profundidad en suelos erosionados o degradados." = c(en = "Model the contribution of plantations to the recovery of organic matter and carbon at depth in eroded or degraded soils.", pt = "Modelar a contribuição dos plantios para a recuperação da matéria orgânica e do carbono em profundidade em solos erodidos ou degradados."),
+  "Desarrollar una interfaz web de modelación del carbono secuestrado y su recuperación en suelos erosionados." = c(en = "Develop a web interface for modeling sequestered carbon and its recovery in eroded soils.", pt = "Desenvolver uma interface web para modelar o carbono sequestrado e sua recuperação em solos erodidos."),
+  "Plan de trabajo" = c(en = "Work plan", pt = "Plano de trabalho"),
+  "Completar muestreos en plantaciones según tipo de suelo, gradiente de productividad y sitios del centro-sur de Chile." = c(en = "Complete sampling in plantations by soil type, productivity gradient, and sites in south-central Chile.", pt = "Completar as amostragens em plantios por tipo de solo, gradiente de produtividade e sítios do centro-sul do Chile."),
+  "Integrar información de suelos erosionados y degradados, bosque nativo/AAVC y gradientes de productividad." = c(en = "Integrate information on eroded and degraded soils, native forests/high conservation value areas (HCVA), and productivity gradients.", pt = "Integrar informações de solos erodidos e degradados, florestas nativas/áreas de alto valor de conservação (AAVC) e gradientes de produtividade."),
+  "Desarrollar una interfaz web operativa para estimar y comparar carbono y evaluar el aporte a la recuperación de suelos." = c(en = "Develop an operational web interface to estimate and compare carbon and evaluate contributions to soil recovery.", pt = "Desenvolver uma interface web operacional para estimar e comparar carbono e avaliar a contribuição para a recuperação dos solos."),
+  "Alcance actual: el simulador estima existencias de carbono en cuatro grupos de suelo. La validación y los modelos de recuperación de suelos erosionados forman parte de los objetivos del proyecto y no se presentan como funcionalidades ya implementadas." = c(en = "Current scope: the simulator estimates carbon stocks in four soil groups. Validation and models of eroded soil recovery are project objectives and are not presented as implemented features.", pt = "Escopo atual: o simulador estima estoques de carbono em quatro grupos de solos. A validação e os modelos de recuperação de solos erodidos fazem parte dos objetivos do projeto e não são apresentados como funcionalidades já implementadas."),
+  "Metodología de estimación" = c(en = "Estimation methodology", pt = "Metodologia de estimativa"),
+  "Fundamentos científicos y modelos predictivos." = c(en = "Scientific foundations and predictive models.", pt = "Fundamentos científicos e modelos preditivos."),
+  "1. Objetivo de la herramienta" = c(en = "1. Purpose of the tool", pt = "1. Objetivo da ferramenta"),
+  "2. Variables de entrada" = c(en = "2. Input variables", pt = "2. Variáveis de entrada"),
+  "3. Variables de respuesta" = c(en = "3. Response variables", pt = "3. Variáveis de resposta"),
+  "Carbono total." = c(en = "Total carbon.", pt = "Carbono total."),
+  "Carbono orgánico del suelo (0–100 cm)." = c(en = "Soil organic carbon (0–100 cm).", pt = "Carbono orgânico do solo (0–100 cm)."),
+  "Carbono en biomasa total." = c(en = "Total biomass carbon.", pt = "Carbono na biomassa total."),
+  "Carbono del piso forestal." = c(en = "Forest floor carbon.", pt = "Carbono na serapilheira."),
+  "Todas las estimaciones se expresan en " = c(en = "All estimates are expressed in ", pt = "Todas as estimativas são expressas em "),
+  "4. Ecuaciones predictivas" = c(en = "4. Predictive equations", pt = "4. Equações preditivas"),
+  "C: carbono estimado (Mg C/ha)." = c(en = "C: estimated carbon (Mg C/ha).", pt = "C: carbono estimado (Mg C/ha)."),
+  "a: intercepto del modelo." = c(en = "a: model intercept.", pt = "a: intercepto do modelo."),
+  "b: pendiente del modelo." = c(en = "b: model slope.", pt = "b: inclinação do modelo."),
+  "V: volumen forestal (m³/ha)." = c(en = "V: stand volume (m³/ha).", pt = "V: volume do povoamento (m³/ha)."),
+  "5. Componente cartográfico" = c(en = "5. Mapping component", pt = "5. Componente cartográfico"),
+  "6. Consideraciones y limitaciones" = c(en = "6. Considerations and limitations", pt = "6. Considerações e limitações"),
+  "Los resultados NA indican que no hay una estimación disponible." = c(en = "NA results indicate that no estimate is available.", pt = "Resultados NA indicam que não há estimativa disponível."),
+  "Publicaciones utilizadas para desarrollar ModSCS²." = c(en = "Publications used to develop ModSCS².", pt = "Publicações utilizadas para desenvolver o ModSCS²."),
+  "Tipos de suelo: " = c(en = "Soil types: ", pt = "Tipos de solo: "),
+  "Graníticos y metamórficos." = c(en = "Granitic and metamorphic soils.", pt = "Solos graníticos e metamórficos."),
+  "Arenas y cenizas volcánicas recientes." = c(en = "Sandy soils and recent volcanic ash soils.", pt = "Solos arenosos e solos de cinzas vulcânicas recentes."),
+  "Los modelos de biomasa total y piso forestal para arenas y trumaos son ajustes complementarios preliminares facilitados por Daniel Bozo (diciembre de 2026), basados en los datos de Bozo et al. (2024)." = c(en = "The total biomass and forest floor models for sandy soils and Trumaos are preliminary supplementary fits provided by Daniel Bozo (December 2026), based on data from Bozo et al. (2024).", pt = "Os modelos de biomassa total e serapilheira para solos arenosos e Trumaos são ajustes complementares preliminares fornecidos por Daniel Bozo (dezembro de 2026), com base nos dados de Bozo et al. (2024)."),
+  "Equipo científico y colaboradores del proyecto ModSCS²" = c(en = "Scientific team and collaborators of the ModSCS² project", pt = "Equipe científica e colaboradores do projeto ModSCS²"),
+  "Dirección del proyecto" = c(en = "Project leadership", pt = "Coordenação do projeto"),
+  "Investigador principal" = c(en = "Principal investigator", pt = "Pesquisador principal"),
+  "Jefe de proyecto" = c(en = "Project leader", pt = "Coordenador do projeto"),
+  "Investigadores asociados" = c(en = "Associate researchers", pt = "Pesquisadores associados"),
+  "Investigadores colaboradores" = c(en = "Collaborating researchers", pt = "Pesquisadores colaboradores"),
+  "Desarrollo de la plataforma web de simulación de carbono" = c(en = "Development of the carbon simulation web platform", pt = "Desenvolvimento da plataforma web de simulação de carbono"),
+  "Investigador asociado" = c(en = "Associate researcher", pt = "Pesquisador associado"),
+  "Diseño y desarrollo web" = c(en = "Web design and development", pt = "Design e desenvolvimento web"),
+  "Revisión y actualización científica" = c(en = "Scientific review and updates", pt = "Revisão e atualização científica"),
+  "Colaboración institucional, financiamiento y apoyo al proyecto" = c(en = "Institutional collaboration, funding, and project support", pt = "Colaboração institucional, financiamento e apoio ao projeto"),
+  "Instituciones principales" = c(en = "Lead institutions", pt = "Instituições principais"),
+  "Entidades participantes" = c(en = "Participating organizations", pt = "Entidades participantes"),
+  "Financiamiento y reconocimientos" = c(en = "Funding and acknowledgments", pt = "Financiamento e agradecimentos"),
+  "Versión 1.0 · 2026" = c(en = "Version 1.0 · 2026", pt = "Versão 1.0 · 2026"),
+  "Suelo activo:" = c(en = "Active soil:", pt = "Solo ativo:"),
+  "Ingrese un volumen forestal válido mayor que cero." = c(en = "Enter a valid stand volume greater than zero.", pt = "Insira um volume do povoamento válido maior que zero."),
+  "Carbono total" = c(en = "Total carbon", pt = "Carbono total"),
+  "Carbono orgánico del suelo" = c(en = "Soil organic carbon", pt = "Carbono orgânico do solo"),
+  "Carbono en biomasa total" = c(en = "Total biomass carbon", pt = "Carbono na biomassa total"),
+  "Carbono del piso forestal" = c(en = "Forest floor carbon", pt = "Carbono na serapilheira"),
+  "Carbono total estimado" = c(en = "Estimated total carbon", pt = "Carbono total estimado"),
+  "Carbono orgánico del suelo (0–100 cm)" = c(en = "Soil organic carbon (0–100 cm)", pt = "Carbono orgânico do solo (0–100 cm)"),
+  "Intervalo de referencia" = c(en = "Reference interval", pt = "Intervalo de referência"),
+  "Medias de los sitios estudiados." = c(en = "Means of the study sites.", pt = "Médias dos sítios estudados."),
+  " Advertencia: " = c(en = " Warning: ", pt = " Aviso: "),
+  "Suelo" = c(en = "Soil", pt = "Solo"),
+  "Biomasa" = c(en = "Biomass", pt = "Biomassa"),
+  "Piso forestal" = c(en = "Forest floor", pt = "Serapilheira"),
+  "<br>Carbono: " = c(en = "<br>Carbon: ", pt = "<br>Carbono: "),
+  "Carbono (Mg C/ha)" = c(en = "Carbon (Mg C/ha)", pt = "Carbono (Mg C/ha)"),
+  "Modelo predictivo" = c(en = "Predictive model", pt = "Modelo preditivo"),
+  "Volumen: %{x:.1f} m³/ha" = c(en = "Volume: %{x:.1f} m³/ha", pt = "Volume: %{x:.1f} m³/ha"),
+  "<br>Carbono: %{y:.2f} Mg C/ha" = c(en = "<br>Carbon: %{y:.2f} Mg C/ha", pt = "<br>Carbono: %{y:.2f} Mg C/ha"),
+  "Fuera del intervalo" = c(en = "Outside reference interval", pt = "Fora do intervalo"),
+  "Simulación actual" = c(en = "Current simulation", pt = "Simulação atual"),
+  "<br>Volumen: %{x:.1f} m³/ha" = c(en = "<br>Volume: %{x:.1f} m³/ha", pt = "<br>Volume: %{x:.1f} m³/ha"),
+  "Carbono total (Mg C/ha)" = c(en = "Total carbon (Mg C/ha)", pt = "Carbono total (Mg C/ha)"),
+  "Compartimento" = c(en = "Carbon pool", pt = "Compartimento"),
+  "Ecuación predictiva" = c(en = "Predictive equation", pt = "Equação preditiva"),
+  "Carbono estimado" = c(en = "Estimated carbon", pt = "Carbono estimado"),
+  "Unidad" = c(en = "Unit", pt = "Unidade"),
+  "Fuente" = c(en = "Source", pt = "Fonte"),
+  "No hay resultados disponibles" = c(en = "No results available", pt = "Não há resultados disponíveis"),
+  "Modelo no disponible" = c(en = "Model unavailable", pt = "Modelo indisponível"),
+  "Sin ecuación predictiva publicada" = c(en = "No published predictive equation", pt = "Sem equação preditiva publicada"),
+  "No hay información cartográfica disponible." = c(en = "No map information available.", pt = "Não há informações cartográficas disponíveis."),
+  "Arenas" = c(en = "Sandy soils", pt = "Solos arenosos"),
+  "Trumaos" = c(en = "Trumaos", pt = "Trumaos"),
+  "Graníticos" = c(en = "Granitic soils", pt = "Solos graníticos"),
+  "Metamórficos" = c(en = "Metamorphic soils", pt = "Solos metamórficos"),
+  "Tipos de suelo" = c(en = "Soil types", pt = "Tipos de solo"),
+  "Suelo seleccionado" = c(en = "Selected soil", pt = "Solo selecionado"),
+  "Imagen satelital" = c(en = "Satellite imagery", pt = "Imagem de satélite"),
+  "Mapa de calles" = c(en = "Street map", pt = "Mapa de ruas"),
+  "ModSCS² | Contexto y objetivos" = c(en = "ModSCS² | Background and objectives", pt = "ModSCS² | Contexto e objetivos"),
+  "01 | Validar" = c(en = "01 | Validate", pt = "01 | Validar"),
+  "02 | Consolidar" = c(en = "02 | Consolidate", pt = "02 | Consolidar"),
+  "03 | Transferir" = c(en = "03 | Transfer", pt = "03 | Transferir"),
+  "ModSCS² permite estimar las existencias de carbono en plantaciones de Pinus radiata en edad de cosecha, utilizando modelos de regresión publicados y ajustes complementarios para cuatro tipos de suelo representativos de la zona centro-sur de Chile." = c(en = "ModSCS² estimates carbon stocks in Pinus radiata plantations at harvest age using published regression models and supplementary fits for four representative soil types in south-central Chile.", pt = "O ModSCS² permite estimar os estoques de carbono em plantios de Pinus radiata em idade de colheita, utilizando modelos de regressão publicados e ajustes complementares para quatro tipos de solos representativos do centro-sul do Chile."),
+  "Tipo de suelo: arenas, cenizas volcánicas recientes, graníticos y metamórficos." = c(en = "Soil type: sandy soils, recent volcanic ash soils, granitic and metamorphic soils.", pt = "Tipo de solo: arenosos, cinzas vulcânicas recentes, graníticos e metamórficos."),
+  "Volumen forestal en pie con corteza en edad de cosecha, expresado en m³/ha." = c(en = "Standing stand volume over bark at harvest age, expressed in m³/ha.", pt = "Volume do povoamento em pé com casca em idade de colheita, expresso em m³/ha."),
+  "Las estimaciones se calculan mediante modelos lineales con la siguiente estructura:" = c(en = "Estimates are calculated using linear models with the following structure:", pt = "As estimativas são calculadas por modelos lineares com a seguinte estrutura:"),
+  "El visor permite explorar la distribución espacial de los cuatro grupos de suelo considerados en la plataforma." = c(en = "The viewer allows exploration of the spatial distribution of the four soil groups considered in the platform.", pt = "O visor permite explorar a distribuição espacial dos quatro grupos de solos considerados na plataforma."),
+  "La selección de un polígono actualiza automáticamente el tipo de suelo empleado en las ecuaciones predictivas." = c(en = "Selecting a polygon automatically updates the soil type used in the predictive equations.", pt = "A seleção de um polígono atualiza automaticamente o tipo de solo utilizado nas equações preditivas."),
+  "La cartografía utilizada en esta versión es preliminar y deberá validarse antes de su aplicación operacional." = c(en = "The mapping used in this version is preliminary and must be validated before operational use.", pt = "A cartografia utilizada nesta versão é preliminar e deverá ser validada antes de sua aplicação operacional."),
+  "El volumen forestal debe ser ingresado manualmente por el usuario." = c(en = "Stand volume must be entered manually by the user.", pt = "O volume do povoamento deve ser inserido manualmente pelo usuário."),
+  "Los modelos corresponden a plantaciones de Pinus radiata en edad de cosecha." = c(en = "The models correspond to Pinus radiata plantations at harvest age.", pt = "Os modelos correspondem a plantios de Pinus radiata em idade de colheita."),
+  "Los intervalos de volumen corresponden a medias de los sitios estudiados y no a límites exactos de calibración." = c(en = "The volume intervals represent means of the study sites, not exact calibration limits.", pt = "Os intervalos de volume correspondem às médias dos sítios estudados e não aos limites exatos de calibração."),
+  "El carbono total se calcula mediante su propia regresión. Los porcentajes se calculan respecto al carbono total estimado; por ello los compartimentos pueden no sumar 100 %." = c(en = "Total carbon is calculated using its own regression. Percentages are calculated relative to estimated total carbon; therefore, the pools may not sum to 100%.", pt = "O carbono total é calculado por sua própria regressão. Os percentuais são calculados em relação ao carbono total estimado; por isso, os compartimentos podem não somar 100%."),
+  "El volumen ingresado se encuentra fuera del intervalo de medias de los sitios estudiados. Interprete los resultados con precaución." = c(en = "The entered volume is outside the range of study site means. Interpret the results with caution.", pt = "O volume inserido está fora do intervalo das médias dos sítios estudados. Interprete os resultados com cautela."),
+  " El volumen ingresado está dentro del intervalo de medias de los sitios estudiados." = c(en = " The entered volume is within the range of study site means.", pt = " O volume inserido está dentro do intervalo das médias dos sítios estudados."),
+  "<b>MOD</b>ELO PREDICTIVO DE <b>S</b>ECUESTRO DE <b>C</b>ARBONO DE PLANTACIONES DE <i>PINUS RADIATA</i> Y <b>S</b>USTENTABILIDAD PRODUCTIVA DE <b>S</b>UELOS FORESTALES" = c(en = "<b>PREDICTIVE MODEL</b> OF CARBON SEQUESTRATION IN <i>PINUS RADIATA</i> PLANTATIONS AND PRODUCTIVE SUSTAINABILITY OF FOREST SOILS", pt = "<b>MODELO PREDITIVO</b> DE SEQUESTRO DE CARBONO EM PLANTIOS DE <i>PINUS RADIATA</i> E SUSTENTABILIDADE PRODUTIVA DOS SOLOS FLORESTAIS")
+)
+traducir <- function(texto, idioma = "es") {
+  if (idioma == "es") return(texto)
+  vapply(texto, function(x) {
+    if (is.na(x) || !x %in% names(diccionario_modscs)) return(x)
+    unname(diccionario_modscs[[x]][idioma])
+  }, character(1), USE.NAMES = FALSE)
+}
+txt <- function(texto, html = FALSE) {
+  tags$span(`data-modscs-text` = texto, `data-modscs-html` = if (html) "true" else NULL,
+            if (html) HTML(texto) else texto)
+}
+banderas_modscs <- div(id = "modscs-flags", role = "group", `aria-label` = "Idioma / Language / Idioma",
+                       tags$button(type = "button", class = "modscs-lang", `data-modscs-lang` = "es", `aria-pressed` = "true", title = "Español", `aria-label` = "Español", HTML('<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#AA151B" d="M0 0h30v20H0z"/><path fill="#F1BF00" d="M0 5h30v10H0z"/><path fill="#AA151B" d="M8 8h3v5H8z"/></svg>'), "ES"),
+                       tags$button(type = "button", class = "modscs-lang", `data-modscs-lang` = "en", `aria-pressed` = "false", title = "English", `aria-label` = "English", HTML('<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#012169" d="M0 0h30v20H0z"/><path stroke="white" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#C8102E" stroke-width="1.5" d="M0 0l30 20M30 0L0 20"/><path stroke="white" stroke-width="7" d="M15 0v20M0 10h30"/><path stroke="#C8102E" stroke-width="4" d="M15 0v20M0 10h30"/></svg>'), "EN"),
+                       tags$button(type = "button", class = "modscs-lang", `data-modscs-lang` = "pt", `aria-pressed` = "false", title = "Português (Brasil)", `aria-label` = "Português (Brasil)", HTML('<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#009C3B" d="M0 0h30v20H0z"/><path fill="#FFDF00" d="M15 2l12 8-12 8-12-8z"/><circle fill="#002776" cx="15" cy="10" r="5"/><path stroke="white" stroke-width="1.1" fill="none" d="M10.4 9q5-1 9 3"/></svg>'), "PT")
+)
+
+js_modscs <- "(function(){\n  var lang='es';\n  var dict={\"Simulador\": {\"en\": \"Simulator\", \"pt\": \"Simulador\"}, \"El proyecto\": {\"en\": \"The project\", \"pt\": \"O projeto\"}, \"Metodología\": {\"en\": \"Methodology\", \"pt\": \"Metodologia\"}, \"Referencias científicas\": {\"en\": \"Scientific references\", \"pt\": \"Referências científicas\"}, \"Equipo de trabajo\": {\"en\": \"Research team\", \"pt\": \"Equipe de trabalho\"}, \"Entidades y agradecimientos\": {\"en\": \"Institutions and acknowledgments\", \"pt\": \"Instituições e agradecimentos\"}, \"Estimación de existencias de carbono en \": {\"en\": \"Estimation of carbon stocks in \", \"pt\": \"Estimativa dos estoques de carbono em \"}, \" en edad de cosecha.\": {\"en\": \" at harvest age.\", \"pt\": \" em idade de colheita.\"}, \" Zona centro-sur de Chile\": {\"en\": \" South-central Chile\", \"pt\": \" Centro-sul do Chile\"}, \" Parámetros de simulación\": {\"en\": \" Simulation parameters\", \"pt\": \" Parâmetros de simulação\"}, \"Plantaciones en edad de cosecha\": {\"en\": \"Plantations at harvest age\", \"pt\": \"Plantios em idade de colheita\"}, \"Tipo de suelo\": {\"en\": \"Soil type\", \"pt\": \"Tipo de solo\"}, \"Seleccione el suelo en la lista o en el mapa.\": {\"en\": \"Select the soil type from the list or map.\", \"pt\": \"Selecione o tipo de solo na lista ou no mapa.\"}, \"Volumen forestal (m³/ha)\": {\"en\": \"Stand volume (m³/ha)\", \"pt\": \"Volume do povoamento (m³/ha)\"}, \"Ajustar volumen\": {\"en\": \"Adjust volume\", \"pt\": \"Ajustar volume\"}, \"Restablecer parámetros\": {\"en\": \"Reset parameters\", \"pt\": \"Restaurar parâmetros\"}, \" Resultados de la simulación\": {\"en\": \" Simulation results\", \"pt\": \" Resultados da simulação\"}, \"Porcentajes respecto al carbono total estimado.\": {\"en\": \"Percentages relative to estimated total carbon.\", \"pt\": \"Percentuais em relação ao carbono total estimado.\"}, \"Carbono por compartimento\": {\"en\": \"Carbon by pool\", \"pt\": \"Carbono por compartimento\"}, \" Visor cartográfico de suelos\": {\"en\": \" Soil map viewer\", \"pt\": \" Visor cartográfico de solos\"}, \"Haga clic sobre un polígono para seleccionar el grupo de suelo.\": {\"en\": \"Click a polygon to select the soil group.\", \"pt\": \"Clique em um polígono para selecionar o grupo de solo.\"}, \"Cartografía preliminar de referencia. No determina el volumen forestal ni confirma la presencia de plantaciones.\": {\"en\": \"Preliminary reference map. It does not determine stand volume or confirm the presence of plantations.\", \"pt\": \"Cartografia preliminar de referência. Não determina o volume do povoamento nem confirma a presença de plantios.\"}, \" Volumen y carbono total\": {\"en\": \" Stand volume and total carbon\", \"pt\": \" Volume do povoamento e carbono total\"}, \" Modelos predictivos utilizados\": {\"en\": \" Predictive models used\", \"pt\": \" Modelos preditivos utilizados\"}, \"Las regresiones son independientes; la suma de los compartimentos puede diferir del carbono total estimado.\": {\"en\": \"The regressions are independent; the sum of the pools may differ from estimated total carbon.\", \"pt\": \"As regressões são independentes; a soma dos compartimentos pode diferir do carbono total estimado.\"}, \"Contexto del proyecto\": {\"en\": \"Project background\", \"pt\": \"Contexto do projeto\"}, \"La información generada en proyectos previos de CENAMAD constituye la base científica para avanzar desde el desarrollo y calibración de modelos hacia su validación y operacionalización. El proyecto aborda la necesidad de modelos robustos de secuestro de carbono, su validación y su transferencia a los usuarios.\": {\"en\": \"Information generated in previous CENAMAD projects provides the scientific basis for moving from model development and calibration to validation and operational implementation. The project addresses the need for robust carbon sequestration models, their validation, and their transfer to users.\", \"pt\": \"As informações geradas em projetos anteriores do CENAMAD constituem a base científica para avançar do desenvolvimento e calibração de modelos para sua validação e operacionalização. O projeto aborda a necessidade de modelos robustos de sequestro de carbono, sua validação e transferência aos usuários.\"}, \"Objetivo general\": {\"en\": \"General objective\", \"pt\": \"Objetivo geral\"}, \"Consolidar el modelo predictivo del secuestro de carbono de plantaciones de \": {\"en\": \"Consolidate the predictive carbon sequestration model for \", \"pt\": \"Consolidar o modelo preditivo de sequestro de carbono de plantios de \"}, \" en edad de cosecha y su aporte a la sustentabilidad productiva de suelos forestales (ModSCS²).\": {\"en\": \" plantations at harvest age and their contribution to the productive sustainability of forest soils (ModSCS²).\", \"pt\": \" em idade de colheita e sua contribuição para a sustentabilidade produtiva dos solos florestais (ModSCS²).\"}, \"Objetivos específicos\": {\"en\": \"Specific objectives\", \"pt\": \"Objetivos específicos\"}, \"Modelar el secuestro de carbono en plantaciones en edad de cosecha a lo largo de un gradiente de condiciones de suelo-sitio.\": {\"en\": \"Model carbon sequestration in plantations at harvest age across a gradient of soil and site conditions.\", \"pt\": \"Modelar o sequestro de carbono em plantios em idade de colheita ao longo de um gradiente de condições de solo e sítio.\"}, \"Modelar el aporte de las plantaciones a la recuperación de materia orgánica y carbono en profundidad en suelos erosionados o degradados.\": {\"en\": \"Model the contribution of plantations to the recovery of organic matter and carbon at depth in eroded or degraded soils.\", \"pt\": \"Modelar a contribuição dos plantios para a recuperação da matéria orgânica e do carbono em profundidade em solos erodidos ou degradados.\"}, \"Desarrollar una interfaz web de modelación del carbono secuestrado y su recuperación en suelos erosionados.\": {\"en\": \"Develop a web interface for modeling sequestered carbon and its recovery in eroded soils.\", \"pt\": \"Desenvolver uma interface web para modelar o carbono sequestrado e sua recuperação em solos erodidos.\"}, \"Plan de trabajo\": {\"en\": \"Work plan\", \"pt\": \"Plano de trabalho\"}, \"Completar muestreos en plantaciones según tipo de suelo, gradiente de productividad y sitios del centro-sur de Chile.\": {\"en\": \"Complete sampling in plantations by soil type, productivity gradient, and sites in south-central Chile.\", \"pt\": \"Completar as amostragens em plantios por tipo de solo, gradiente de produtividade e sítios do centro-sul do Chile.\"}, \"Integrar información de suelos erosionados y degradados, bosque nativo/AAVC y gradientes de productividad.\": {\"en\": \"Integrate information on eroded and degraded soils, native forests/high conservation value areas (HCVA), and productivity gradients.\", \"pt\": \"Integrar informações de solos erodidos e degradados, florestas nativas/áreas de alto valor de conservação (AAVC) e gradientes de produtividade.\"}, \"Desarrollar una interfaz web operativa para estimar y comparar carbono y evaluar el aporte a la recuperación de suelos.\": {\"en\": \"Develop an operational web interface to estimate and compare carbon and evaluate contributions to soil recovery.\", \"pt\": \"Desenvolver uma interface web operacional para estimar e comparar carbono e avaliar a contribuição para a recuperação dos solos.\"}, \"Alcance actual: el simulador estima existencias de carbono en cuatro grupos de suelo. La validación y los modelos de recuperación de suelos erosionados forman parte de los objetivos del proyecto y no se presentan como funcionalidades ya implementadas.\": {\"en\": \"Current scope: the simulator estimates carbon stocks in four soil groups. Validation and models of eroded soil recovery are project objectives and are not presented as implemented features.\", \"pt\": \"Escopo atual: o simulador estima estoques de carbono em quatro grupos de solos. A validação e os modelos de recuperação de solos erodidos fazem parte dos objetivos do projeto e não são apresentados como funcionalidades já implementadas.\"}, \"Metodología de estimación\": {\"en\": \"Estimation methodology\", \"pt\": \"Metodologia de estimativa\"}, \"Fundamentos científicos y modelos predictivos.\": {\"en\": \"Scientific foundations and predictive models.\", \"pt\": \"Fundamentos científicos e modelos preditivos.\"}, \"1. Objetivo de la herramienta\": {\"en\": \"1. Purpose of the tool\", \"pt\": \"1. Objetivo da ferramenta\"}, \"2. Variables de entrada\": {\"en\": \"2. Input variables\", \"pt\": \"2. Variáveis de entrada\"}, \"3. Variables de respuesta\": {\"en\": \"3. Response variables\", \"pt\": \"3. Variáveis de resposta\"}, \"Carbono total.\": {\"en\": \"Total carbon.\", \"pt\": \"Carbono total.\"}, \"Carbono orgánico del suelo (0–100 cm).\": {\"en\": \"Soil organic carbon (0–100 cm).\", \"pt\": \"Carbono orgânico do solo (0–100 cm).\"}, \"Carbono en biomasa total.\": {\"en\": \"Total biomass carbon.\", \"pt\": \"Carbono na biomassa total.\"}, \"Carbono del piso forestal.\": {\"en\": \"Forest floor carbon.\", \"pt\": \"Carbono na serapilheira.\"}, \"Todas las estimaciones se expresan en \": {\"en\": \"All estimates are expressed in \", \"pt\": \"Todas as estimativas são expressas em \"}, \"4. Ecuaciones predictivas\": {\"en\": \"4. Predictive equations\", \"pt\": \"4. Equações preditivas\"}, \"C: carbono estimado (Mg C/ha).\": {\"en\": \"C: estimated carbon (Mg C/ha).\", \"pt\": \"C: carbono estimado (Mg C/ha).\"}, \"a: intercepto del modelo.\": {\"en\": \"a: model intercept.\", \"pt\": \"a: intercepto do modelo.\"}, \"b: pendiente del modelo.\": {\"en\": \"b: model slope.\", \"pt\": \"b: inclinação do modelo.\"}, \"V: volumen forestal (m³/ha).\": {\"en\": \"V: stand volume (m³/ha).\", \"pt\": \"V: volume do povoamento (m³/ha).\"}, \"5. Componente cartográfico\": {\"en\": \"5. Mapping component\", \"pt\": \"5. Componente cartográfico\"}, \"6. Consideraciones y limitaciones\": {\"en\": \"6. Considerations and limitations\", \"pt\": \"6. Considerações e limitações\"}, \"Los resultados NA indican que no hay una estimación disponible.\": {\"en\": \"NA results indicate that no estimate is available.\", \"pt\": \"Resultados NA indicam que não há estimativa disponível.\"}, \"Publicaciones utilizadas para desarrollar ModSCS².\": {\"en\": \"Publications used to develop ModSCS².\", \"pt\": \"Publicações utilizadas para desenvolver o ModSCS².\"}, \"Tipos de suelo: \": {\"en\": \"Soil types: \", \"pt\": \"Tipos de solo: \"}, \"Graníticos y metamórficos.\": {\"en\": \"Granitic and metamorphic soils.\", \"pt\": \"Solos graníticos e metamórficos.\"}, \"Arenas y cenizas volcánicas recientes.\": {\"en\": \"Sandy soils and recent volcanic ash soils.\", \"pt\": \"Solos arenosos e solos de cinzas vulcânicas recentes.\"}, \"Los modelos de biomasa total y piso forestal para arenas y trumaos son ajustes complementarios preliminares facilitados por Daniel Bozo (diciembre de 2026), basados en los datos de Bozo et al. (2024).\": {\"en\": \"The total biomass and forest floor models for sandy soils and Trumaos are preliminary supplementary fits provided by Daniel Bozo (December 2026), based on data from Bozo et al. (2024).\", \"pt\": \"Os modelos de biomassa total e serapilheira para solos arenosos e Trumaos são ajustes complementares preliminares fornecidos por Daniel Bozo (dezembro de 2026), com base nos dados de Bozo et al. (2024).\"}, \"Equipo científico y colaboradores del proyecto ModSCS²\": {\"en\": \"Scientific team and collaborators of the ModSCS² project\", \"pt\": \"Equipe científica e colaboradores do projeto ModSCS²\"}, \"Dirección del proyecto\": {\"en\": \"Project leadership\", \"pt\": \"Coordenação do projeto\"}, \"Investigador principal\": {\"en\": \"Principal investigator\", \"pt\": \"Pesquisador principal\"}, \"Jefe de proyecto\": {\"en\": \"Project leader\", \"pt\": \"Coordenador do projeto\"}, \"Investigadores asociados\": {\"en\": \"Associate researchers\", \"pt\": \"Pesquisadores associados\"}, \"Investigadores colaboradores\": {\"en\": \"Collaborating researchers\", \"pt\": \"Pesquisadores colaboradores\"}, \"Desarrollo de la plataforma web de simulación de carbono\": {\"en\": \"Development of the carbon simulation web platform\", \"pt\": \"Desenvolvimento da plataforma web de simulação de carbono\"}, \"Investigador asociado\": {\"en\": \"Associate researcher\", \"pt\": \"Pesquisador associado\"}, \"Diseño y desarrollo web\": {\"en\": \"Web design and development\", \"pt\": \"Design e desenvolvimento web\"}, \"Revisión y actualización científica\": {\"en\": \"Scientific review and updates\", \"pt\": \"Revisão e atualização científica\"}, \"Colaboración institucional, financiamiento y apoyo al proyecto\": {\"en\": \"Institutional collaboration, funding, and project support\", \"pt\": \"Colaboração institucional, financiamento e apoio ao projeto\"}, \"Instituciones principales\": {\"en\": \"Lead institutions\", \"pt\": \"Instituições principais\"}, \"Entidades participantes\": {\"en\": \"Participating organizations\", \"pt\": \"Entidades participantes\"}, \"Financiamiento y reconocimientos\": {\"en\": \"Funding and acknowledgments\", \"pt\": \"Financiamento e agradecimentos\"}, \"Versión 1.0 · 2026\": {\"en\": \"Version 1.0 · 2026\", \"pt\": \"Versão 1.0 · 2026\"}, \"Suelo activo:\": {\"en\": \"Active soil:\", \"pt\": \"Solo ativo:\"}, \"Ingrese un volumen forestal válido mayor que cero.\": {\"en\": \"Enter a valid stand volume greater than zero.\", \"pt\": \"Insira um volume do povoamento válido maior que zero.\"}, \"Carbono total\": {\"en\": \"Total carbon\", \"pt\": \"Carbono total\"}, \"Carbono orgánico del suelo\": {\"en\": \"Soil organic carbon\", \"pt\": \"Carbono orgânico do solo\"}, \"Carbono en biomasa total\": {\"en\": \"Total biomass carbon\", \"pt\": \"Carbono na biomassa total\"}, \"Carbono del piso forestal\": {\"en\": \"Forest floor carbon\", \"pt\": \"Carbono na serapilheira\"}, \"Carbono total estimado\": {\"en\": \"Estimated total carbon\", \"pt\": \"Carbono total estimado\"}, \"Carbono orgánico del suelo (0–100 cm)\": {\"en\": \"Soil organic carbon (0–100 cm)\", \"pt\": \"Carbono orgânico do solo (0–100 cm)\"}, \"Intervalo de referencia\": {\"en\": \"Reference interval\", \"pt\": \"Intervalo de referência\"}, \"Medias de los sitios estudiados.\": {\"en\": \"Means of the study sites.\", \"pt\": \"Médias dos sítios estudados.\"}, \" Advertencia: \": {\"en\": \" Warning: \", \"pt\": \" Aviso: \"}, \"Suelo\": {\"en\": \"Soil\", \"pt\": \"Solo\"}, \"Biomasa\": {\"en\": \"Biomass\", \"pt\": \"Biomassa\"}, \"Piso forestal\": {\"en\": \"Forest floor\", \"pt\": \"Serapilheira\"}, \"<br>Carbono: \": {\"en\": \"<br>Carbon: \", \"pt\": \"<br>Carbono: \"}, \"Carbono (Mg C/ha)\": {\"en\": \"Carbon (Mg C/ha)\", \"pt\": \"Carbono (Mg C/ha)\"}, \"Modelo predictivo\": {\"en\": \"Predictive model\", \"pt\": \"Modelo preditivo\"}, \"Volumen: %{x:.1f} m³/ha\": {\"en\": \"Volume: %{x:.1f} m³/ha\", \"pt\": \"Volume: %{x:.1f} m³/ha\"}, \"<br>Carbono: %{y:.2f} Mg C/ha\": {\"en\": \"<br>Carbon: %{y:.2f} Mg C/ha\", \"pt\": \"<br>Carbono: %{y:.2f} Mg C/ha\"}, \"Fuera del intervalo\": {\"en\": \"Outside reference interval\", \"pt\": \"Fora do intervalo\"}, \"Simulación actual\": {\"en\": \"Current simulation\", \"pt\": \"Simulação atual\"}, \"<br>Volumen: %{x:.1f} m³/ha\": {\"en\": \"<br>Volume: %{x:.1f} m³/ha\", \"pt\": \"<br>Volume: %{x:.1f} m³/ha\"}, \"Carbono total (Mg C/ha)\": {\"en\": \"Total carbon (Mg C/ha)\", \"pt\": \"Carbono total (Mg C/ha)\"}, \"Compartimento\": {\"en\": \"Carbon pool\", \"pt\": \"Compartimento\"}, \"Ecuación predictiva\": {\"en\": \"Predictive equation\", \"pt\": \"Equação preditiva\"}, \"Carbono estimado\": {\"en\": \"Estimated carbon\", \"pt\": \"Carbono estimado\"}, \"Unidad\": {\"en\": \"Unit\", \"pt\": \"Unidade\"}, \"Fuente\": {\"en\": \"Source\", \"pt\": \"Fonte\"}, \"No hay resultados disponibles\": {\"en\": \"No results available\", \"pt\": \"Não há resultados disponíveis\"}, \"Modelo no disponible\": {\"en\": \"Model unavailable\", \"pt\": \"Modelo indisponível\"}, \"Sin ecuación predictiva publicada\": {\"en\": \"No published predictive equation\", \"pt\": \"Sem equação preditiva publicada\"}, \"No hay información cartográfica disponible.\": {\"en\": \"No map information available.\", \"pt\": \"Não há informações cartográficas disponíveis.\"}, \"Arenas\": {\"en\": \"Sandy soils\", \"pt\": \"Solos arenosos\"}, \"Trumaos\": {\"en\": \"Trumaos\", \"pt\": \"Trumaos\"}, \"Graníticos\": {\"en\": \"Granitic soils\", \"pt\": \"Solos graníticos\"}, \"Metamórficos\": {\"en\": \"Metamorphic soils\", \"pt\": \"Solos metamórficos\"}, \"Tipos de suelo\": {\"en\": \"Soil types\", \"pt\": \"Tipos de solo\"}, \"Suelo seleccionado\": {\"en\": \"Selected soil\", \"pt\": \"Solo selecionado\"}, \"Imagen satelital\": {\"en\": \"Satellite imagery\", \"pt\": \"Imagem de satélite\"}, \"Mapa de calles\": {\"en\": \"Street map\", \"pt\": \"Mapa de ruas\"}, \"ModSCS² | Contexto y objetivos\": {\"en\": \"ModSCS² | Background and objectives\", \"pt\": \"ModSCS² | Contexto e objetivos\"}, \"01 | Validar\": {\"en\": \"01 | Validate\", \"pt\": \"01 | Validar\"}, \"02 | Consolidar\": {\"en\": \"02 | Consolidate\", \"pt\": \"02 | Consolidar\"}, \"03 | Transferir\": {\"en\": \"03 | Transfer\", \"pt\": \"03 | Transferir\"}, \"ModSCS² permite estimar las existencias de carbono en plantaciones de Pinus radiata en edad de cosecha, utilizando modelos de regresión publicados y ajustes complementarios para cuatro tipos de suelo representativos de la zona centro-sur de Chile.\": {\"en\": \"ModSCS² estimates carbon stocks in Pinus radiata plantations at harvest age using published regression models and supplementary fits for four representative soil types in south-central Chile.\", \"pt\": \"O ModSCS² permite estimar os estoques de carbono em plantios de Pinus radiata em idade de colheita, utilizando modelos de regressão publicados e ajustes complementares para quatro tipos de solos representativos do centro-sul do Chile.\"}, \"Tipo de suelo: arenas, cenizas volcánicas recientes, graníticos y metamórficos.\": {\"en\": \"Soil type: sandy soils, recent volcanic ash soils, granitic and metamorphic soils.\", \"pt\": \"Tipo de solo: arenosos, cinzas vulcânicas recentes, graníticos e metamórficos.\"}, \"Volumen forestal en pie con corteza en edad de cosecha, expresado en m³/ha.\": {\"en\": \"Standing stand volume over bark at harvest age, expressed in m³/ha.\", \"pt\": \"Volume do povoamento em pé com casca em idade de colheita, expresso em m³/ha.\"}, \"Las estimaciones se calculan mediante modelos lineales con la siguiente estructura:\": {\"en\": \"Estimates are calculated using linear models with the following structure:\", \"pt\": \"As estimativas são calculadas por modelos lineares com a seguinte estrutura:\"}, \"El visor permite explorar la distribución espacial de los cuatro grupos de suelo considerados en la plataforma.\": {\"en\": \"The viewer allows exploration of the spatial distribution of the four soil groups considered in the platform.\", \"pt\": \"O visor permite explorar a distribuição espacial dos quatro grupos de solos considerados na plataforma.\"}, \"La selección de un polígono actualiza automáticamente el tipo de suelo empleado en las ecuaciones predictivas.\": {\"en\": \"Selecting a polygon automatically updates the soil type used in the predictive equations.\", \"pt\": \"A seleção de um polígono atualiza automaticamente o tipo de solo utilizado nas equações preditivas.\"}, \"La cartografía utilizada en esta versión es preliminar y deberá validarse antes de su aplicación operacional.\": {\"en\": \"The mapping used in this version is preliminary and must be validated before operational use.\", \"pt\": \"A cartografia utilizada nesta versão é preliminar e deverá ser validada antes de sua aplicação operacional.\"}, \"El volumen forestal debe ser ingresado manualmente por el usuario.\": {\"en\": \"Stand volume must be entered manually by the user.\", \"pt\": \"O volume do povoamento deve ser inserido manualmente pelo usuário.\"}, \"Los modelos corresponden a plantaciones de Pinus radiata en edad de cosecha.\": {\"en\": \"The models correspond to Pinus radiata plantations at harvest age.\", \"pt\": \"Os modelos correspondem a plantios de Pinus radiata em idade de colheita.\"}, \"Los intervalos de volumen corresponden a medias de los sitios estudiados y no a límites exactos de calibración.\": {\"en\": \"The volume intervals represent means of the study sites, not exact calibration limits.\", \"pt\": \"Os intervalos de volume correspondem às médias dos sítios estudados e não aos limites exatos de calibração.\"}, \"El carbono total se calcula mediante su propia regresión. Los porcentajes se calculan respecto al carbono total estimado; por ello los compartimentos pueden no sumar 100 %.\": {\"en\": \"Total carbon is calculated using its own regression. Percentages are calculated relative to estimated total carbon; therefore, the pools may not sum to 100%.\", \"pt\": \"O carbono total é calculado por sua própria regressão. Os percentuais são calculados em relação ao carbono total estimado; por isso, os compartimentos podem não somar 100%.\"}, \"El volumen ingresado se encuentra fuera del intervalo de medias de los sitios estudiados. Interprete los resultados con precaución.\": {\"en\": \"The entered volume is outside the range of study site means. Interpret the results with caution.\", \"pt\": \"O volume inserido está fora do intervalo das médias dos sítios estudados. Interprete os resultados com cautela.\"}, \" El volumen ingresado está dentro del intervalo de medias de los sitios estudiados.\": {\"en\": \" The entered volume is within the range of study site means.\", \"pt\": \" O volume inserido está dentro do intervalo das médias dos sítios estudados.\"}, \"<b>MOD</b>ELO PREDICTIVO DE <b>S</b>ECUESTRO DE <b>C</b>ARBONO DE PLANTACIONES DE <i>PINUS RADIATA</i> Y <b>S</b>USTENTABILIDAD PRODUCTIVA DE <b>S</b>UELOS FORESTALES\": {\"en\": \"<b>PREDICTIVE MODEL</b> OF CARBON SEQUESTRATION IN <i>PINUS RADIATA</i> PLANTATIONS AND PRODUCTIVE SUSTAINABILITY OF FOREST SOILS\", \"pt\": \"<b>MODELO PREDITIVO</b> DE SEQUESTRO DE CARBONO EM PLANTIOS DE <i>PINUS RADIATA</i> E SUSTENTABILIDADE PRODUTIVA DOS SOLOS FLORESTAIS\"}, \"ANID Doctorado\": {\"en\": \"ANID Doctoral Fellowship\", \"pt\": \"ANID Doutorado\"}};\n  window.modscsTranslate=function(es){return lang==='es'||!Object.prototype.hasOwnProperty.call(dict,es)?es:dict[es][lang];};\n  function translateUI(){\n    document.querySelectorAll('[data-modscs-text]').forEach(function(n){\n      var v=window.modscsTranslate(n.getAttribute('data-modscs-text'));\n      if(n.hasAttribute('data-modscs-html')) n.innerHTML=v; else n.textContent=v;\n    });\n    document.querySelectorAll('[data-modscs-lang]').forEach(function(n){n.setAttribute('aria-pressed',String(n.dataset.modscsLang===lang));});\n    document.documentElement.lang=lang==='pt'?'pt-BR':lang==='en'?'en-US':'es';\n  }\n  function mount(){\n    var nav=document.querySelector('.navbar .container-fluid, .navbar .container') || document.querySelector('.navbar');\n    var flags=document.getElementById('modscs-flags');\n    if(nav && flags && flags.parentNode!==nav) { nav.appendChild(flags); flags.hidden=false; }\n  }\n  document.addEventListener('click',function(e){\n    var b=e.target.closest('[data-modscs-lang]'); if(!b)return;\n    lang=b.dataset.modscsLang; translateUI();\n    document.dispatchEvent(new Event('modscs-language'));\n    if(window.Shiny && typeof Shiny.setInputValue==='function') Shiny.setInputValue('idioma_modscs',lang,{priority:'event'});\n  });\n  document.addEventListener('DOMContentLoaded',function(){mount();translateUI();});\n  if(window.jQuery) jQuery(document).on('shiny:connected',function(){mount();translateUI(); Shiny.setInputValue('idioma_modscs',lang,{priority:'event'});});\n})();"
 nombre_modelo <- function() {
-  HTML(paste0(
-    "<b>MOD</b>ELO PREDICTIVO DE ",
-    "<b>S</b>ECUESTRO DE <b>C</b>ARBONO DE PLANTACIONES DE ",
-    "<i>PINUS RADIATA</i> Y <b>S</b>USTENTABILIDAD PRODUCTIVA DE ",
-    "<b>S</b>UELOS FORESTALES"
-  ))
+  txt("<b>MOD</b>ELO PREDICTIVO DE <b>S</b>ECUESTRO DE <b>C</b>ARBONO DE PLANTACIONES DE <i>PINUS RADIATA</i> Y <b>S</b>USTENTABILIDAD PRODUCTIVA DE <b>S</b>UELOS FORESTALES", html = TRUE)
 }
 
 encabezado_institucional <- div(
@@ -1458,6 +1610,8 @@ ui <- tagList(
       content = "width=device-width, initial-scale=1"
     ),
     
+    tags$style(HTML("#modscs-flags { display:flex; align-items:center; gap:8px; margin-left:auto; padding:3px 8px; flex-shrink:0; } .modscs-lang { display:inline-flex; align-items:center; gap:5px; color:#fff; background:transparent; border:1px solid transparent; border-radius:5px; padding:4px 7px; font-size:12px; font-weight:600; cursor:pointer; } .modscs-lang svg { width:27px; height:18px; border-radius:2px; display:block; } .modscs-lang[aria-pressed=true], .modscs-lang:hover, .modscs-lang:focus-visible { background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.55); } @media(max-width:991px){ #modscs-flags { margin-left:auto; justify-content:flex-end; order:1; } .navbar .navbar-collapse { order:2; } }")),
+    tags$script(HTML(js_modscs)),
     tags$style(
       HTML(estilos_css)
     )
@@ -1482,7 +1636,7 @@ ui <- tagList(
     
     tabPanel(
       
-      title = "Simulador",
+      title = txt("Simulador"), value = "Simulador",
       
       icon = icon("calculator"),
       
@@ -1491,71 +1645,71 @@ ui <- tagList(
         div(class = "hero-banner",
             div(class = "hero-copy",
                 div(class = "hero-title model-full-title", nombre_modelo()),
-                div(class = "hero-subtitle", "Estimación de existencias de carbono en ", tags$i("Pinus radiata"), " en edad de cosecha.")),
-            div(class = "hero-tag", bs_icon("geo-alt"), " Zona centro-sur de Chile")),
+                div(class = "hero-subtitle", txt("Estimación de existencias de carbono en "), tags$i("Pinus radiata"), txt(" en edad de cosecha."))),
+            div(class = "hero-tag", bs_icon("geo-alt"), txt(" Zona centro-sur de Chile"))),
         div(class = "simulation-grid",
             div(class = "input-column",
                 div(class = "panel-white input-panel",
-                    div(class = "panel-title", bs_icon("sliders"), " Parámetros de simulación"),
+                    div(class = "panel-title", bs_icon("sliders"), txt(" Parámetros de simulación")),
                     div(class = "species-box", bs_icon("tree-fill", size = "1.3rem"),
                         div(div(class = "species-name", "Pinus radiata"),
-                            div(class = "species-detail", "Plantaciones en edad de cosecha"))),
+                            div(class = "species-detail", txt("Plantaciones en edad de cosecha")))),
                     selectInput("tipo_suelo", "Tipo de suelo", choices = tipos_suelo, selected = "Graniticos", width = "100%"),
-                    div(class = "reference-text input-hint", "Seleccione el suelo en la lista o en el mapa."),
+                    div(class = "reference-text input-hint", txt("Seleccione el suelo en la lista o en el mapa.")),
                     numericInput("volumen", "Volumen forestal (m³/ha)", value = 500, min = 1, step = 1, width = "100%"),
                     sliderInput("volumen_slider", "Ajustar volumen", min = 200, max = 800, value = 500, step = 1, sep = "", post = " m³/ha", width = "100%"),
                     uiOutput("rango_volumen"),
                     actionButton("restablecer", "Restablecer parámetros", icon = icon("rotate-left"), class = "btn-outline-secondary w-100"))),
             div(class = "results-column panel-white",
-                div(class = "panel-title", bs_icon("bar-chart"), " Resultados de la simulación"),
+                div(class = "panel-title", bs_icon("bar-chart"), txt(" Resultados de la simulación")),
                 div(class = "results-grid",
                     uiOutput("card_total"), uiOutput("card_suelo"),
                     uiOutput("card_biomasa"), uiOutput("card_piso")),
-                div(class = "reference-text percentage-note", "Porcentajes respecto al carbono total estimado."),
+                div(class = "reference-text percentage-note", txt("Porcentajes respecto al carbono total estimado.")),
                 div(class = "chart-inline",
-                    div(class = "minor-title", "Carbono por compartimento"),
+                    div(class = "minor-title", txt("Carbono por compartimento")),
                     plotlyOutput("grafico_carbono", height = "220px"))),
             div(class = "panel-white map-panel",
-                div(class = "panel-title", bs_icon("map"), " Visor cartográfico de suelos"),
-                div(class = "map-instruction", "Haga clic sobre un polígono para seleccionar el grupo de suelo."),
+                div(class = "panel-title", bs_icon("map"), txt(" Visor cartográfico de suelos")),
+                div(class = "map-instruction", txt("Haga clic sobre un polígono para seleccionar el grupo de suelo.")),
                 div(class = "map-container", leafletOutput("mapa_suelos", height = "100%")),
                 uiOutput("suelo_seleccionado"),
-                div(class = "reference-text map-note", "Cartografía preliminar de referencia. No determina el volumen forestal ni confirma la presencia de plantaciones."))),
+                div(class = "reference-text map-note", txt("Cartografía preliminar de referencia. No determina el volumen forestal ni confirma la presencia de plantaciones.")))),
         div(class = "simulation-notes", uiOutput("advertencias")),
         div(class = "analysis-grid",
             div(class = "panel-white",
-                div(class = "panel-title", bs_icon("graph-up"), " Volumen y carbono total"),
+                div(class = "panel-title", bs_icon("graph-up"), txt(" Volumen y carbono total")),
                 plotlyOutput("grafico_modelo", height = "270px")),
             div(class = "panel-white equation-panel",
-                div(class = "panel-title", bs_icon("calculator"), " Modelos predictivos utilizados"),
+                div(class = "panel-title", bs_icon("calculator"), txt(" Modelos predictivos utilizados")),
                 DTOutput("tabla_ecuaciones"),
-                div(class = "reference-text equation-note", "Las regresiones son independientes; la suma de los compartimentos puede diferir del carbono total estimado."))),
+                div(class = "reference-text equation-note", txt("Las regresiones son independientes; la suma de los compartimentos puede diferir del carbono total estimado.")))),
         NULL
       )
     ),
     
     tabPanel(
-      title = "El proyecto", icon = icon("info-circle"),
+      title = txt("El proyecto"), value = "El proyecto", icon = icon("info-circle"),
       div(class = "main-container",
           div(class = "hero-banner",
-              div(class = "hero-title", "ModSCS² | Contexto y objetivos"),
+              div(class = "hero-title", txt("ModSCS² | Contexto y objetivos")),
               div(class = "hero-subtitle", "CENAMAD · Universidad de Concepción")),
           div(class = "panel-white",
-              h3("Contexto del proyecto"),
-              p("La información generada en proyectos previos de CENAMAD constituye la base científica para avanzar desde el desarrollo y calibración de modelos hacia su validación y operacionalización. El proyecto aborda la necesidad de modelos robustos de secuestro de carbono, su validación y su transferencia a los usuarios."),
-              h3("Objetivo general"),
-              p("Consolidar el modelo predictivo del secuestro de carbono de plantaciones de ", tags$i("Pinus radiata"), " en edad de cosecha y su aporte a la sustentabilidad productiva de suelos forestales (ModSCS²)."),
-              h3("Objetivos específicos"),
+              h3(txt("Contexto del proyecto")),
+              p(txt("La información generada en proyectos previos de CENAMAD constituye la base científica para avanzar desde el desarrollo y calibración de modelos hacia su validación y operacionalización. El proyecto aborda la necesidad de modelos robustos de secuestro de carbono, su validación y su transferencia a los usuarios.")),
+              h3(txt("Objetivo general")),
+              p(txt("Consolidar el modelo predictivo del secuestro de carbono de plantaciones de "), tags$i("Pinus radiata"), txt(" en edad de cosecha y su aporte a la sustentabilidad productiva de suelos forestales (ModSCS²).")),
+              h3(txt("Objetivos específicos")),
               tags$ul(
-                tags$li("Modelar el secuestro de carbono en plantaciones en edad de cosecha a lo largo de un gradiente de condiciones de suelo-sitio."),
-                tags$li("Modelar el aporte de las plantaciones a la recuperación de materia orgánica y carbono en profundidad en suelos erosionados o degradados."),
-                tags$li("Desarrollar una interfaz web de modelación del carbono secuestrado y su recuperación en suelos erosionados.")),
-              h3("Plan de trabajo"),
+                tags$li(txt("Modelar el secuestro de carbono en plantaciones en edad de cosecha a lo largo de un gradiente de condiciones de suelo-sitio.")),
+                tags$li(txt("Modelar el aporte de las plantaciones a la recuperación de materia orgánica y carbono en profundidad en suelos erosionados o degradados.")),
+                tags$li(txt("Desarrollar una interfaz web de modelación del carbono secuestrado y su recuperación en suelos erosionados."))),
+              h3(txt("Plan de trabajo")),
               div(class = "project-stages",
-                  div(class = "project-stage", h4("01 | Validar"), p("Completar muestreos en plantaciones según tipo de suelo, gradiente de productividad y sitios del centro-sur de Chile.")),
-                  div(class = "project-stage", h4("02 | Consolidar"), p("Integrar información de suelos erosionados y degradados, bosque nativo/AAVC y gradientes de productividad.")),
-                  div(class = "project-stage", h4("03 | Transferir"), p("Desarrollar una interfaz web operativa para estimar y comparar carbono y evaluar el aporte a la recuperación de suelos."))),
-              p(class = "reference-text", "Alcance actual: el simulador estima existencias de carbono en cuatro grupos de suelo. La validación y los modelos de recuperación de suelos erosionados forman parte de los objetivos del proyecto y no se presentan como funcionalidades ya implementadas.")))
+                  div(class = "project-stage", h4(txt("01 | Validar")), p(txt("Completar muestreos en plantaciones según tipo de suelo, gradiente de productividad y sitios del centro-sur de Chile."))),
+                  div(class = "project-stage", h4(txt("02 | Consolidar")), p(txt("Integrar información de suelos erosionados y degradados, bosque nativo/AAVC y gradientes de productividad."))),
+                  div(class = "project-stage", h4(txt("03 | Transferir")), p(txt("Desarrollar una interfaz web operativa para estimar y comparar carbono y evaluar el aporte a la recuperación de suelos.")))),
+              p(class = "reference-text", txt("Alcance actual: el simulador estima existencias de carbono en cuatro grupos de suelo. La validación y los modelos de recuperación de suelos erosionados forman parte de los objetivos del proyecto y no se presentan como funcionalidades ya implementadas."))))
     ),
     
     # ========================================================
@@ -1564,7 +1718,7 @@ ui <- tagList(
     
     tabPanel(
       
-      title = "Metodología",
+      title = txt("Metodología"), value = "Metodología",
       
       icon = icon("book"),
       
@@ -1578,12 +1732,12 @@ ui <- tagList(
           
           div(
             class = "hero-title",
-            "Metodología de estimación"
+            txt("Metodología de estimación")
           ),
           
           div(
             class = "hero-subtitle",
-            "Fundamentos científicos y modelos predictivos."
+            txt("Fundamentos científicos y modelos predictivos.")
           )
         ),
         
@@ -1591,67 +1745,59 @@ ui <- tagList(
           
           class = "panel-white",
           
-          h3("1. Objetivo de la herramienta"),
+          h3(txt("1. Objetivo de la herramienta")),
           
           p(
-            "ModSCS² permite estimar las existencias de ",
-            "carbono en plantaciones de Pinus radiata en ",
-            "edad de cosecha, utilizando modelos de ",
-            "regresión publicados y ajustes complementarios para cuatro tipos de ",
-            "suelo representativos de la zona centro-sur ",
-            "de Chile."
+            txt("ModSCS² permite estimar las existencias de carbono en plantaciones de Pinus radiata en edad de cosecha, utilizando modelos de regresión publicados y ajustes complementarios para cuatro tipos de suelo representativos de la zona centro-sur de Chile.")
           ),
           
           tags$hr(),
           
-          h3("2. Variables de entrada"),
+          h3(txt("2. Variables de entrada")),
           
           tags$ul(
             
             tags$li(
-              "Tipo de suelo: arenas, cenizas volcánicas ",
-              "recientes, graníticos y metamórficos."
+              txt("Tipo de suelo: arenas, cenizas volcánicas recientes, graníticos y metamórficos.")
             ),
             
             tags$li(
-              "Volumen forestal en pie con corteza en ",
-              "edad de cosecha, expresado en m³/ha."
+              txt("Volumen forestal en pie con corteza en edad de cosecha, expresado en m³/ha.")
             )
           ),
           
           tags$hr(),
           
-          h3("3. Variables de respuesta"),
+          h3(txt("3. Variables de respuesta")),
           
           tags$ul(
             
-            tags$li("Carbono total."),
+            tags$li(txt("Carbono total.")),
             
             tags$li(
-              "Carbono orgánico del suelo (0–100 cm)."
+              txt("Carbono orgánico del suelo (0–100 cm).")
             ),
             
             tags$li(
-              "Carbono en biomasa total."
+              txt("Carbono en biomasa total.")
             ),
             
             tags$li(
-              "Carbono del piso forestal."
+              txt("Carbono del piso forestal.")
             )
           ),
           
           p(
-            "Todas las estimaciones se expresan en ",
+            txt("Todas las estimaciones se expresan en "),
             tags$b("Mg C/ha.")
           ),
           
           tags$hr(),
           
-          h3("4. Ecuaciones predictivas"),
+          h3(txt("4. Ecuaciones predictivas")),
           
           p(
-            "Las estimaciones se calculan mediante ",
-            "modelos lineales con la siguiente estructura:"
+            txt("Las estimaciones se calculan mediante modelos lineales con la siguiente estructura:")
           ),
           
           div(
@@ -1672,73 +1818,62 @@ ui <- tagList(
           tags$ul(
             
             tags$li(
-              "C: carbono estimado (Mg C/ha)."
+              txt("C: carbono estimado (Mg C/ha).")
             ),
             
             tags$li(
-              "a: intercepto del modelo."
+              txt("a: intercepto del modelo.")
             ),
             
             tags$li(
-              "b: pendiente del modelo."
+              txt("b: pendiente del modelo.")
             ),
             
             tags$li(
-              "V: volumen forestal (m³/ha)."
+              txt("V: volumen forestal (m³/ha).")
             )
           ),
           
           tags$hr(),
           
-          h3("5. Componente cartográfico"),
+          h3(txt("5. Componente cartográfico")),
           
           p(
-            "El visor permite explorar la distribución ",
-            "espacial de los cuatro grupos de suelo ",
-            "considerados en la plataforma."
+            txt("El visor permite explorar la distribución espacial de los cuatro grupos de suelo considerados en la plataforma.")
           ),
           
           p(
-            "La selección de un polígono actualiza ",
-            "automáticamente el tipo de suelo empleado ",
-            "en las ecuaciones predictivas."
+            txt("La selección de un polígono actualiza automáticamente el tipo de suelo empleado en las ecuaciones predictivas.")
           ),
           
           p(
-            "La cartografía utilizada en esta versión ",
-            "es preliminar y deberá validarse antes de ",
-            "su aplicación operacional."
+            txt("La cartografía utilizada en esta versión es preliminar y deberá validarse antes de su aplicación operacional.")
           ),
           
           p(
-            "El volumen forestal debe ser ingresado ",
-            "manualmente por el usuario."
+            txt("El volumen forestal debe ser ingresado manualmente por el usuario.")
           ),
           
           tags$hr(),
           
-          h3("6. Consideraciones y limitaciones"),
+          h3(txt("6. Consideraciones y limitaciones")),
           
           tags$ul(
             
             tags$li(
-              "Los modelos corresponden a plantaciones ",
-              "de Pinus radiata en edad de cosecha."
+              txt("Los modelos corresponden a plantaciones de Pinus radiata en edad de cosecha.")
             ),
             
             tags$li(
-              "Los resultados NA indican que no hay una estimación disponible."
+              txt("Los resultados NA indican que no hay una estimación disponible.")
             ),
             
             tags$li(
-              "Los intervalos de volumen corresponden ",
-              "a medias de los sitios estudiados y no ",
-              "a límites exactos de calibración."
+              txt("Los intervalos de volumen corresponden a medias de los sitios estudiados y no a límites exactos de calibración.")
             ),
             
             tags$li(
-              "El carbono total se calcula mediante ",
-              "su propia regresión. Los porcentajes se calculan respecto al carbono total estimado; por ello los compartimentos pueden no sumar 100 %."
+              txt("El carbono total se calcula mediante su propia regresión. Los porcentajes se calculan respecto al carbono total estimado; por ello los compartimentos pueden no sumar 100 %.")
             )
           )
         )
@@ -1752,7 +1887,7 @@ ui <- tagList(
     
     tabPanel(
       
-      title = "Referencias científicas",
+      title = txt("Referencias científicas"), value = "Referencias científicas",
       
       icon = icon("file-lines"),
       
@@ -1766,12 +1901,12 @@ ui <- tagList(
           
           div(
             class = "hero-title",
-            "Referencias científicas"
+            txt("Referencias científicas")
           ),
           
           div(
             class = "hero-subtitle",
-            "Publicaciones utilizadas para desarrollar ModSCS²."
+            txt("Publicaciones utilizadas para desarrollar ModSCS².")
           )
         ),
         
@@ -1782,26 +1917,26 @@ ui <- tagList(
               " Plantations: A Comparison Between Granitic and Metamorphic Soils. ",
               tags$i("Sustainability"), ", ", tags$i("17"), "(8), 3614. ",
               tags$a(href = "https://doi.org/10.3390/su17083614", target = "_blank", "https://doi.org/10.3390/su17083614")),
-            div(class = "reference-text", tags$b("Tipos de suelo: "), "Graníticos y metamórficos.")),
+            div(class = "reference-text", tags$b(txt("Tipos de suelo: ")), txt("Graníticos y metamórficos."))),
         div(class = "panel-white reference-card",
             p(class = "apa-reference",
               "Bozo, D., Rubilar, R., Campoe, O. C., Alzamora, R. M., Elissetche, J. P., Valverde, J. C., Pizarro, R., Pincheira, M., Valencia, J. C., & Sanhueza, C. (2024). Soil and Site Productivity Effects on Above- and Belowground Radiata Pine Carbon Pools at Harvesting Age. ",
               tags$i("Plants"), ", ", tags$i("13"), "(24), 3482. ",
               tags$a(href = "https://doi.org/10.3390/plants13243482", target = "_blank", "https://doi.org/10.3390/plants13243482")),
-            div(class = "reference-text", tags$b("Tipos de suelo: "), "Arenas y cenizas volcánicas recientes."),
-            div(class = "reference-text", "Los modelos de biomasa total y piso forestal para arenas y trumaos son ajustes complementarios preliminares facilitados por Daniel Bozo (diciembre de 2026), basados en los datos de Bozo et al. (2024)."))
+            div(class = "reference-text", tags$b(txt("Tipos de suelo: ")), txt("Arenas y cenizas volcánicas recientes.")),
+            div(class = "reference-text", txt("Los modelos de biomasa total y piso forestal para arenas y trumaos son ajustes complementarios preliminares facilitados por Daniel Bozo (diciembre de 2026), basados en los datos de Bozo et al. (2024).")))
       )
     )
-    ,tabPanel(title = "Equipo de trabajo", icon = icon("users"),
+    ,tabPanel(title = txt("Equipo de trabajo"), value = "Equipo de trabajo", icon = icon("users"),
               div(class = "main-container",
-                  div(class = "hero-banner", div(class = "hero-title", "Equipo de trabajo"),
-                      div(class = "hero-subtitle", "Equipo científico y colaboradores del proyecto ModSCS²")),
+                  div(class = "hero-banner", div(class = "hero-title", txt("Equipo de trabajo")),
+                      div(class = "hero-subtitle", txt("Equipo científico y colaboradores del proyecto ModSCS²"))),
                   div(class = "panel-white",
-                      div(class = "panel-title", "Dirección del proyecto"),
+                      div(class = "panel-title", txt("Dirección del proyecto")),
                       div(class = "people-grid leaders",
-                          persona("Rafael_Rubilar", "Rafael Rubilar", "Universidad de Concepción", "Investigador principal", "rafaelrubilar@udec.cl"),
-                          persona("Oscar_Jara", "Oscar Jara", "Universidad de Concepción", "Jefe de proyecto", "ojara2016@udec.cl"))),
-                  div(class = "panel-white", div(class = "panel-title", "Investigadores asociados"),
+                          persona("Rafael_Rubilar", "Rafael Rubilar", "Universidad de Concepción", txt("Investigador principal"), "rafaelrubilar@udec.cl"),
+                          persona("Oscar_Jara", "Oscar Jara", "Universidad de Concepción", txt("Jefe de proyecto"), "ojara2016@udec.cl"))),
+                  div(class = "panel-white", div(class = "panel-title", txt("Investigadores asociados")),
                       div(class = "people-grid",
                           persona("Juan_Elissetche", "Juan P. Elissetche", "UdeC"),
                           persona("Rosa_Alzamora", "Rosa Alzamora", "UdeC"),
@@ -1811,7 +1946,7 @@ ui <- tagList(
                           persona("Daniel_Bozo", "Daniel Bozo", "UdeC"),
                           persona("Efrain_Duarte", "Efraín Duarte", "UdeC"),
                           persona("Marianne_Asmussen", "Marianne Asmussen", "UdeC"))),
-                  div(class = "panel-white", div(class = "panel-title", "Investigadores colaboradores"),
+                  div(class = "panel-white", div(class = "panel-title", txt("Investigadores colaboradores")),
                       div(class = "people-grid collaborators",
                           persona("Matias_Pincheira", "Matías Pincheira", "CMPC"),
                           persona("Guillermo_Olmedo", "Guillermo Olmedo", "ARAUCO"),
@@ -1819,20 +1954,20 @@ ui <- tagList(
                           persona("Yazna_Rojas", "Yazna Rojas", "INFOR"),
                           persona("Hugo_Rivera", "Hugo Rivera", "CONAF"),
                           persona("Pablo_Ramirez", "Pablo Ramírez", "ARAUCO"))),
-                  div(class = "panel-white", div(class = "panel-title", "Desarrollo de la plataforma web de simulación de carbono"),
+                  div(class = "panel-white", div(class = "panel-title", txt("Desarrollo de la plataforma web de simulación de carbono")),
                       div(class = "credits-grid",
-                          credito_persona("Efrain_Duarte", "Efraín Duarte", "Investigador asociado", "Diseño y desarrollo web", "efrainduarte@udec.cl"),
-                          credito_persona("Rafael_Rubilar", "Rafael Rubilar", "Investigador principal", "Revisión y actualización científica", "rafaelrubilar@udec.cl"),
-                          credito_persona("Oscar_Jara", "Oscar Jara", "Jefe de proyecto", "Revisión y actualización científica", "ojara2016@udec.cl")))))
-    ,tabPanel(title = "Entidades y agradecimientos", icon = icon("building"),
+                          credito_persona("Efrain_Duarte", "Efraín Duarte", txt("Investigador asociado"), txt("Diseño y desarrollo web"), "efrainduarte@udec.cl"),
+                          credito_persona("Rafael_Rubilar", "Rafael Rubilar", txt("Investigador principal"), txt("Revisión y actualización científica"), "rafaelrubilar@udec.cl"),
+                          credito_persona("Oscar_Jara", "Oscar Jara", txt("Jefe de proyecto"), txt("Revisión y actualización científica"), "ojara2016@udec.cl")))))
+    ,tabPanel(title = txt("Entidades y agradecimientos"), value = "Entidades y agradecimientos", icon = icon("building"),
               div(class = "main-container",
-                  div(class = "hero-banner", div(class = "hero-title", "Entidades y agradecimientos"),
-                      div(class = "hero-subtitle", "Colaboración institucional, financiamiento y apoyo al proyecto")),
-                  div(class = "panel-white", div(class = "panel-title", "Instituciones principales"),
+                  div(class = "hero-banner", div(class = "hero-title", txt("Entidades y agradecimientos")),
+                      div(class = "hero-subtitle", txt("Colaboración institucional, financiamiento y apoyo al proyecto"))),
+                  div(class = "panel-white", div(class = "panel-title", txt("Instituciones principales")),
                       div(class = "logo-grid main-logos",
                           logo_entidad("Logo_CENAMAD", "Centro Nacional para la Industria de la Madera", TRUE),
                           logo_entidad("Logo_UdeC", "Universidad de Concepción", TRUE))),
-                  div(class = "panel-white", div(class = "panel-title", "Entidades participantes"),
+                  div(class = "panel-white", div(class = "panel-title", txt("Entidades participantes")),
                       div(class = "logo-grid",
                           logo_entidad("Logo_UTAL", "Universidad de Talca"),
                           logo_entidad("Logo_UFRO", "Universidad de La Frontera"),
@@ -1841,17 +1976,18 @@ ui <- tagList(
                           logo_entidad("Logo_INFOR", "Instituto Forestal"),
                           logo_entidad("Logo_CONAF", "Corporación Nacional Forestal"),
                           logo_entidad("Logo_CORMA", "CORMA"))),
-                  div(class = "panel-white", div(class = "panel-title", "Financiamiento y reconocimientos"),
+                  div(class = "panel-white", div(class = "panel-title", txt("Financiamiento y reconocimientos")),
                       div(class = "logo-grid",
                           logo_entidad("Logo_ANID", "Agencia Nacional de Investigación y Desarrollo"),
-                          div(class = "logo-tile", tags$b("ANID Basal"), p("FB210015"), tags$b("ANID Doctorado"), p("2024-21240118")),
+                          div(class = "logo-tile", tags$b("ANID Basal"), p("FB210015"), tags$b(txt("ANID Doctorado")), p("2024-21240118")),
                           logo_entidad("Logo_Forestales_UdeC", "Facultad de Ciencias Forestales, UdeC"),
                           logo_entidad("Logo_LISAB", "Laboratorio de Investigación en Suelos, Aguas y Bosques")),
                       div(class = "minor-title", "Cooperativa de Productividad Forestal"),
                       tags$img(class = "cpf-image", src = "instituciones/Logo_CPF.jpg", alt = "Cooperativa de Productividad Forestal y universidades integrantes"))))
     
   ),
-  div(class = "footer-app", "ModSCS² | CENAMAD · Universidad de Concepción", tags$br(), "Versión 1.0 · 2026")
+  banderas_modscs,
+  div(class = "footer-app", "ModSCS² | CENAMAD · Universidad de Concepción", tags$br(), txt("Versión 1.0 · 2026"))
 )
 
 
@@ -1859,7 +1995,25 @@ ui <- tagList(
 # 12. SERVIDOR
 # ============================================================
 
+formato_numero_base <- formato_numero
+formato_ecuacion_base <- formato_ecuacion
 server <- function(input, output, session) {
+  idioma <- reactive({
+    x <- input$idioma_modscs
+    if (is.null(x) || !x %in% c("es", "en", "pt")) "es" else x
+  })
+  tr <- function(x) traducir(x, idioma())
+  formato_numero <- function(x, decimales = 2) formato_numero_base(x, decimales, idioma())
+  formato_ecuacion <- function(a, b) formato_ecuacion_base(a, b, idioma())
+  observeEvent(idioma(), {
+    sel <- isolate(input$tipo_suelo)
+    if (is.null(sel)) sel <- "Graniticos"
+    updateSelectInput(session, "tipo_suelo", label = tr("Tipo de suelo"),
+                      choices = setNames(unname(tipos_suelo), tr(names(tipos_suelo))), selected = sel)
+    updateNumericInput(session, "volumen", label = tr("Volumen forestal (m³/ha)"))
+    updateSliderInput(session, "volumen_slider", label = tr("Ajustar volumen"))
+    updateActionButton(session, "restablecer", label = tr("Restablecer parámetros"), icon = icon("rotate-left"))
+  }, ignoreInit = TRUE)
   
   
   # ----------------------------------------------------------
@@ -2000,7 +2154,7 @@ server <- function(input, output, session) {
         ) {
           mapa_preparado$error
         } else {
-          "No hay información cartográfica disponible."
+          traducir("No hay información cartográfica disponible.", isolate(idioma()))
         }
       )
     )
@@ -2102,6 +2256,13 @@ server <- function(input, output, session) {
         }
 
         var selectedLayer = null;
+        function mapText(es) { return window.modscsTranslate ? window.modscsTranslate(es) : es; }
+        function legendHTML() {
+          return '<strong>' + mapText('Tipos de suelo') + '</strong><br>' +
+            ['Arenas','Trumaos','Graníticos','Metamórficos'].map(function(n,i) {
+              return '<i style=background:' + ['#D9D9D9','#42A56A','#D97706','#956CC1'][i] + '></i>' + mapText(n);
+            }).join('<br>');
+        }
 
 function polygonStyle(feature) {
 
@@ -2131,7 +2292,7 @@ function polygonStyle(feature) {
 
               layer.bindTooltip(
 
-                props.nombre_suelo,
+                mapText(props.nombre_suelo),
 
                 {
 
@@ -2180,9 +2341,9 @@ click: function(e) {
   }
 
   var popupContent =
-    '<strong>Suelo seleccionado</strong>' +
+    '<strong>' + mapText('Suelo seleccionado') + '</strong>' +
     '<br>' +
-    props.nombre_suelo;
+    mapText(props.nombre_suelo);
 
   layer.bindPopup(
     popupContent
@@ -2233,19 +2394,26 @@ click: function(e) {
             'map-legend'
           );
 
-          div.innerHTML =
-
-            '<strong>Tipos de suelo</strong><br>' +
-
-'<i style=\"background:#D9D9D9\"></i>Arenas<br>' +
-'<i style=\"background:#42A56A\"></i>Trumaos<br>' +
-'<i style=\"background:#D97706\"></i>Graníticos<br>' +
-'<i style=\"background:#956CC1\"></i>Metamórficos';
-
+          div.innerHTML = legendHTML();
           return div;
         };
 
         legend.addTo(map);
+        function refreshMapLanguage() {
+          soilLayer.eachLayer(function(layer) {
+            var n = mapText(layer.feature.properties.nombre_suelo);
+            layer.setTooltipContent(n);
+            if (layer.getPopup()) layer.setPopupContent('<strong>' + mapText('Suelo seleccionado') + '</strong><br>' + n);
+          });
+          if (legend.getContainer()) legend.getContainer().innerHTML = legendHTML();
+          el.querySelectorAll('.leaflet-control-layers-base label span').forEach(function(n) {
+            if (n.children.length) return;
+            if (!n.dataset.modscsOriginal) n.dataset.modscsOriginal = n.textContent.trim();
+            n.textContent = ' ' + mapText(n.dataset.modscsOriginal);
+          });
+        }
+        document.addEventListener('modscs-language', refreshMapLanguage);
+        refreshMapLanguage();
 
 
         // Limpiar resaltado al cambiar manualmente el suelo.
@@ -2385,10 +2553,10 @@ data = list(
         )
       ),
       
-      tags$b("Suelo activo:"),
+      tags$b(tr("Suelo activo:")),
       
       unname(
-        etiquetas_suelos[suelo]
+        tr(etiquetas_suelos[suelo])
       )
     )
   })
@@ -2430,7 +2598,7 @@ data = list(
           is.finite(v) &&
           v > 0,
         
-        "Ingrese un volumen forestal válido mayor que cero."
+        tr("Ingrese un volumen forestal válido mayor que cero.")
       )
     )
     
@@ -2452,13 +2620,13 @@ data = list(
       
       Compartimento = c(
         
-        "Carbono total",
+        tr("Carbono total"),
         
-        "Carbono orgánico del suelo",
+        tr("Carbono orgánico del suelo"),
         
-        "Carbono en biomasa total",
+        tr("Carbono en biomasa total"),
         
-        "Carbono del piso forestal"
+        tr("Carbono del piso forestal")
       ),
       
       Carbono = c(
@@ -2524,8 +2692,9 @@ data = list(
     r <- resultados()
     
     tarjeta_carbono(
+      idioma = idioma(),
       
-      titulo = "Carbono total estimado",
+      titulo = tr("Carbono total estimado"),
       
       valor = r$Carbono[1],
       porcentaje = if (is.finite(r$Carbono[1]) && r$Carbono[1] > 0 &&
@@ -2547,8 +2716,9 @@ data = list(
     r <- resultados()
     
     tarjeta_carbono(
+      idioma = idioma(),
       
-      titulo = "Carbono orgánico del suelo (0–100 cm)",
+      titulo = tr("Carbono orgánico del suelo (0–100 cm)"),
       
       valor = r$Carbono[2],
       porcentaje = if (is.finite(r$Carbono[1]) && r$Carbono[1] > 0 &&
@@ -2568,8 +2738,9 @@ data = list(
     r <- resultados()
     
     tarjeta_carbono(
+      idioma = idioma(),
       
-      titulo = "Carbono en biomasa total",
+      titulo = tr("Carbono en biomasa total"),
       
       valor = r$Carbono[3],
       porcentaje = if (is.finite(r$Carbono[1]) && r$Carbono[1] > 0 &&
@@ -2589,8 +2760,9 @@ data = list(
     r <- resultados()
     
     tarjeta_carbono(
+      idioma = idioma(),
       
-      titulo = "Carbono del piso forestal",
+      titulo = tr("Carbono del piso forestal"),
       
       valor = r$Carbono[4],
       porcentaje = if (is.finite(r$Carbono[1]) && r$Carbono[1] > 0 &&
@@ -2618,7 +2790,7 @@ data = list(
       class = "info-box",
       
       tags$b(
-        "Intervalo de referencia"
+        tr("Intervalo de referencia")
       ),
       
       tags$br(),
@@ -2642,7 +2814,7 @@ data = list(
       
       tags$br(),
       
-      "Medias de los sitios estudiados."
+      tr("Medias de los sitios estudiados.")
     )
   })
   
@@ -2673,11 +2845,9 @@ data = list(
           "exclamation-triangle-fill"
         ),
         
-        tags$b(" Advertencia: "),
+        tags$b(tr(" Advertencia: ")),
         
-        "El volumen ingresado se encuentra fuera del ",
-        "intervalo de medias de los sitios estudiados. ",
-        "Interprete los resultados con precaución."
+        tr("El volumen ingresado se encuentra fuera del intervalo de medias de los sitios estudiados. Interprete los resultados con precaución.")
       )
       
     } else {
@@ -2690,8 +2860,7 @@ data = list(
           "check-circle-fill"
         ),
         
-        " El volumen ingresado está dentro del intervalo ",
-        "de medias de los sitios estudiados."
+        tr(" El volumen ingresado está dentro del intervalo de medias de los sitios estudiados.")
       )
     }
     
@@ -2717,13 +2886,13 @@ data = list(
     
     df$Etiqueta <- c(
       
-      "Carbono total",
+      tr("Carbono total"),
       
-      "Suelo",
+      tr("Suelo"),
       
-      "Biomasa",
+      tr("Biomasa"),
       
-      "Piso forestal"
+      tr("Piso forestal")
     )
     
     df <- df[
@@ -2736,7 +2905,7 @@ data = list(
       
       df$Compartimento,
       
-      "<br>Carbono: ",
+      tr("<br>Carbono: "),
       
       vapply(
         
@@ -2789,7 +2958,7 @@ data = list(
         
         xaxis = list(
           
-          title = "Carbono (Mg C/ha)",
+          title = tr("Carbono (Mg C/ha)"),
           
           zeroline = TRUE,
           
@@ -2804,10 +2973,10 @@ data = list(
           
           categoryarray = rev(
             c(
-              "Carbono total",
-              "Suelo",
-              "Biomasa",
-              "Piso forestal"
+              tr("Carbono total"),
+              tr("Suelo"),
+              tr("Biomasa"),
+              tr("Piso forestal")
             )
           )
         ),
@@ -2836,7 +3005,7 @@ data = list(
           color = "#34495E"
         ),
         
-        separators = ",.",
+        separators = if (idioma() == "en") ".," else ",.",
         
         showlegend = FALSE
         
@@ -2848,7 +3017,7 @@ data = list(
         
         responsive = TRUE,
         
-        locale = "es",
+        locale = if (idioma() == "en") "en-US" else if (idioma() == "pt") "pt-BR" else "es",
         
         modeBarButtonsToRemove = c(
           
@@ -2908,7 +3077,7 @@ data = list(
         
         y = ~Carbono,
         
-        name = "Modelo predictivo",
+        name = tr("Modelo predictivo"),
         
         line = list(
           
@@ -2919,9 +3088,9 @@ data = list(
         
         hovertemplate = paste0(
           
-          "Volumen: %{x:.1f} m³/ha",
+          tr("Volumen: %{x:.1f} m³/ha"),
           
-          "<br>Carbono: %{y:.2f} Mg C/ha",
+          tr("<br>Carbono: %{y:.2f} Mg C/ha"),
           
           "<extra></extra>"
         )
@@ -2962,7 +3131,7 @@ data = list(
             carbono_actual
           ),
           
-          name = "Fuera del intervalo",
+          name = tr("Fuera del intervalo"),
           
           line = list(
             
@@ -2984,7 +3153,7 @@ data = list(
         
         y = carbono_actual,
         
-        name = "Simulación actual",
+        name = tr("Simulación actual"),
         
         marker = list(
           
@@ -3002,11 +3171,11 @@ data = list(
         
         hovertemplate = paste0(
           
-          "Simulación actual",
+          tr("Simulación actual"),
           
-          "<br>Volumen: %{x:.1f} m³/ha",
+          tr("<br>Volumen: %{x:.1f} m³/ha"),
           
-          "<br>Carbono: %{y:.2f} Mg C/ha",
+          tr("<br>Carbono: %{y:.2f} Mg C/ha"),
           
           "<extra></extra>"
         )
@@ -3017,7 +3186,7 @@ data = list(
         
         xaxis = list(
           
-          title = list(text = "Volumen forestal (m³/ha)", standoff = 12),
+          title = list(text = tr("Volumen forestal (m³/ha)"), standoff = 12),
           automargin = TRUE,
           
           range = c(
@@ -3032,7 +3201,7 @@ data = list(
         
         yaxis = list(
           
-          title = "Carbono total (Mg C/ha)",
+          title = tr("Carbono total (Mg C/ha)"),
           
           gridcolor = "#EDF0F3"
         ),
@@ -3073,7 +3242,7 @@ data = list(
           color = "#34495E"
         ),
         
-        separators = ",."
+        separators = if (idioma() == "en") ".," else ",."
         
       ) %>%
       
@@ -3083,7 +3252,7 @@ data = list(
         
         responsive = TRUE,
         
-        locale = "es"
+        locale = if (idioma() == "en") "en-US" else if (idioma() == "pt") "pt-BR" else "es"
       )
   })
   
@@ -3162,17 +3331,17 @@ data = list(
     
     names(tabla) <- c(
       
-      "Compartimento",
+      tr("Compartimento"),
       
-      "Ecuación predictiva",
+      tr("Ecuación predictiva"),
       
       "R²",
       
-      "Carbono estimado",
+      tr("Carbono estimado"),
       
-      "Unidad",
+      tr("Unidad"),
       
-      "Fuente"
+      tr("Fuente")
     )
     
     
@@ -3208,7 +3377,7 @@ data = list(
         
         language = list(
           
-          emptyTable = "No hay resultados disponibles"
+          emptyTable = tr("No hay resultados disponibles")
         )
       )
       
@@ -3226,12 +3395,12 @@ data = list(
       
       formatStyle(
         
-        c("R²", "Carbono estimado"),
+        c("R²", tr("Carbono estimado")),
         textAlign = "center"
       ) %>%
       
       formatStyle(
-        "Carbono estimado",
+        tr("Carbono estimado"),
         
         fontWeight = "bold",
         
